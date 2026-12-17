@@ -1,0 +1,9 @@
+config BR2_PACKAGE_BRICKOS_LAUNCHER
+	bool "brickos-launcher"
+	select BR2_PACKAGE_SDL2
+	select BR2_PACKAGE_SDL2_IMAGE
+	select BR2_PACKAGE_LIBPNG
+	select BR2_PACKAGE_JPEG
+	help
+	  BrickOS SDL2 launcher. The program goes into the squashfs
+	  userland partition; only its boot script is in the rootfs.
