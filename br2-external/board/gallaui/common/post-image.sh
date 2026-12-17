@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Buildroot passes BINARIES_DIR as $1; skip it so getopts sees -c
+shift
+
 GENIMAGE_CFG=""
 while getopts ":c:" opt; do
   case "${opt}" in
