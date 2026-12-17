@@ -27,9 +27,9 @@ if [[ "${2:-}" == "--clean" || "${1:-}" == "--clean" ]]; then
 fi
 
 case "${TARGET}" in
-  smartpro) DEFCONFIGS=("gallaui_trimui_smart_pro_defconfig") ;;
-  brick)    DEFCONFIGS=("gallaui_trimui_brick_defconfig") ;;
-  all)      DEFCONFIGS=("gallaui_trimui_smart_pro_defconfig" "gallaui_trimui_brick_defconfig") ;;
+  smartpro) DEFCONFIGS=("brickos_trimui_smart_pro_defconfig") ;;
+  brick)    DEFCONFIGS=("brickos_trimui_brick_defconfig") ;;
+  all)      DEFCONFIGS=("brickos_trimui_smart_pro_defconfig" "brickos_trimui_brick_defconfig") ;;
   *)        usage ;;
 esac
 
@@ -47,14 +47,14 @@ if command -v ccache >/dev/null 2>&1; then
 fi
 
 for cfg in "${DEFCONFIGS[@]}"; do
-  slug="${cfg#gallaui_}"
+  slug="${cfg#brickos_}"
   slug="${slug%_defconfig}"
   out_dir="${OUT_BASE}/${slug}"
   cfg_path="${BR_EXT_DIR}/configs/${cfg}"
   hash_file="${out_dir}/.defconfig.sha256"
   mkdir -p "${out_dir}"
 
-  kcfg="${BR_EXT_DIR}/board/gallaui/trimui-${slug#trimui_}/linux.config"
+  kcfg="${BR_EXT_DIR}/board/brickos/trimui-${slug#trimui_}/linux.config"
   kcfg="${kcfg//smart_pro/smart-pro}"
   if [[ ! -f "${kcfg}" ]]; then
     echo "ERROR: missing kernel config: ${kcfg}" >&2
@@ -90,4 +90,4 @@ if command -v ccache >/dev/null 2>&1; then
   ccache -s || true
 fi
 
-echo "GallaUI build complete. Artifacts in: ${DIST_DIR}"
+echo "BrickOS build complete. Artifacts in: ${DIST_DIR}"
