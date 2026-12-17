@@ -6,6 +6,8 @@ BR2_TARGET_GENERIC_ISSUE="Welcome to GallaUI"
 BR2_SYSTEM_DHCP="eth0"
 BR2_ROOTFS_OVERLAY="$(BR2_EXTERNAL_GALLAUI_PATH)/board/gallaui/common/overlay"
 
+# Build cache (downloads + ccache)
+BR2_DL_DIR="$(TOPDIR)/../dl"
 BR2_CCACHE=y
 BR2_CCACHE_DIR="$(TOPDIR)/../.ccache"
 

@@ -12,6 +12,11 @@ on:
           - all
           - smartpro
           - brick
+      clean_build:
+        description: "Force a clean rebuild (ignore cached out/)"
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   build-gallaui:
@@ -29,23 +34,39 @@ jobs:
             libssl-dev locales make patch perl python3 rsync tar unzip \
             wget xz-utils
 
-      - name: Cache Buildroot downloads and ccache
+      - name: Restore Buildroot downloads & ccache
         uses: actions/cache@v4
         with:
           path: |
             dl
             .ccache
-          key: gallaui-br-ccache-${{ runner.os }}-${{ inputs.target }}-${{ hashFiles('br2-external/**', 'build.sh') }}
+          key: gallaui-dl-ccache-${{ runner.os }}-${{ github.run_id }}
           restore-keys: |
-            gallaui-br-ccache-${{ runner.os }}-
-            gallaui-br-ccache-
+            gallaui-dl-ccache-${{ runner.os }}-
+            gallaui-dl-ccache-
 
-      - name: Build GallaUI images
+      - name: Restore incremental Buildroot output (out/)
+        if: ${{ !inputs.clean_build }}
+        uses: actions/cache@v4
+        with:
+          path: |
+            out
+          key: gallaui-out-${{ runner.os }}-${{ inputs.target }}-${{ hashFiles('br2-external/**', 'build.sh') }}-${{ github.run_id }}
+          restore-keys: |
+            gallaui-out-${{ runner.os }}-${{ inputs.target }}-${{ hashFiles('br2-external/**', 'build.sh') }}-
+            gallaui-out-${{ runner.os }}-${{ inputs.target }}-
+            gallaui-out-${{ runner.os }}-
+
+      - name: Build GallaUI images (incremental)
         env:
           CCACHE_DIR: ${{ github.workspace }}/.ccache
         run: |
           chmod +x build.sh
-          ./build.sh "${{ inputs.target }}"
+          if [ "${{ inputs.clean_build }}" = "true" ]; then
+            ./build.sh "${{ inputs.target }}" --clean
+          else
+            ./build.sh "${{ inputs.target }}"
+          fi
 
       - name: Upload GallaUI firmware artifacts
         uses: actions/upload-artifact@v4
