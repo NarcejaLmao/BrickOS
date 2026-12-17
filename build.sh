@@ -54,6 +54,13 @@ for cfg in "${DEFCONFIGS[@]}"; do
   hash_file="${out_dir}/.defconfig.sha256"
   mkdir -p "${out_dir}"
 
+  kcfg="${BR_EXT_DIR}/board/gallaui/trimui-${slug#trimui_}/linux.config"
+  kcfg="${kcfg//smart_pro/smart-pro}"
+  if [[ ! -f "${kcfg}" ]]; then
+    echo "ERROR: missing kernel config: ${kcfg}" >&2
+    exit 1
+  fi
+
   if [[ "${CLEAN_MODE}" -eq 1 ]]; then
     echo "[${slug}] Clean build requested..."
     make -C "${BR_DIR}" O="${out_dir}" BR2_EXTERNAL="${BR_EXT_DIR}" clean
