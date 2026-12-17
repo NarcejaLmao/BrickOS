@@ -1,1 +1,1 @@
-include $(sort $(wildcard $(BR2_EXTERNAL_GALLAUI_PATH)/package/*/*.mk))
+include $(sort $(wildcard $(BR2_EXTERNAL_BRICKOS_PATH)/package/*/*.mk))
