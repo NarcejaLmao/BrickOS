@@ -1,0 +1,13 @@
+#!/bin/sh
+
+case "$1" in
+  start|"")
+    /usr/local/bin/show_goog.py
+    ;;
+  stop|restart|reload)
+    ;;
+  *)
+    echo "Usage: $0 {start|stop|restart|reload}"
+    exit 1
+    ;;
+esac
