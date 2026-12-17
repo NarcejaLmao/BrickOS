@@ -79,6 +79,9 @@ for cfg in "${DEFCONFIGS[@]}"; do
     echo "[${slug}] Defconfig unchanged — incremental build (only changed items)."
   fi
 
+  # Local sources are only re-copied after a dirclean
+  make -C "${BR_DIR}" O="${out_dir}" BR2_EXTERNAL="${BR_EXT_DIR}" brickos-launcher-dirclean
+  chmod +x "${BR_EXT_DIR}/board/brickos/common/post-image.sh"
   make -C "${BR_DIR}" O="${out_dir}" BR2_EXTERNAL="${BR_EXT_DIR}" -j"$(nproc)"
 
   for img in "${out_dir}/images/"*.img; do
