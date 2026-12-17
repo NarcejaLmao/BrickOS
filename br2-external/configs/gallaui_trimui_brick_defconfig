@@ -20,8 +20,7 @@ BR2_LINUX_KERNEL_CUSTOM_REPO_URL="https://github.com/Zero-Labs-CFW/zero-kernel-s
 BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION="main"
 BR2_LINUX_KERNEL_USE_CUSTOM_CONFIG=y
 BR2_LINUX_KERNEL_CUSTOM_CONFIG_FILE="$(BR2_EXTERNAL_GALLAUI_PATH)/board/gallaui/trimui-brick/linux.config"
-BR2_LINUX_KERNEL_DTS_SUPPORT=y
-BR2_LINUX_KERNEL_INTREE_DTS_NAME="sun50i-a133-trimui-brick"
+# No board device tree exists in the kernel source for this device yet
 BR2_LINUX_KERNEL_IMAGE_TARGET_NAME="Image"
 
 BR2_TARGET_ROOTFS_EXT2=y
