@@ -1,0 +1,59 @@
+name: Build GallaUI (Trimui Smart Pro & Brick)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Target device to build"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - smartpro
+          - brick
+
+jobs:
+  build-gallaui:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout GallaUI repository
+        uses: actions/checkout@v4
+
+      - name: Install Buildroot dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            bc binutils build-essential bzip2 ca-certificates ccache cpio \
+            curl file flex g++ gcc git gzip libelf-dev libncurses-dev \
+            libssl-dev locales make patch perl python3 rsync tar unzip \
+            wget xz-utils
+
+      - name: Cache Buildroot downloads and ccache
+        uses: actions/cache@v4
+        with:
+          path: |
+            dl
+            .ccache
+          key: gallaui-br-ccache-${{ runner.os }}-${{ github.event.inputs.target || 'all' }}-${{ hashFiles('br2-external/**', 'build.sh') }}
+          restore-keys: |
+            gallaui-br-ccache-${{ runner.os }}-
+            gallaui-br-ccache-
+
+      - name: Build GallaUI images
+        env:
+          CCACHE_DIR: ${{ github.workspace }}/.ccache
+        run: |
+          chmod +x build.sh
+          ./build.sh "${{ github.event.inputs.target || 'all' }}"
+
+      - name: Upload GallaUI firmware artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: gallaui-images-${{ github.event.inputs.target || 'all' }}-${{ github.run_id }}
+          path: dist/*.img
+          if-no-files-found: error
