@@ -1,10 +1,6 @@
 name: Build GallaUI (Trimui Smart Pro & Brick)
 
 on:
-  push:
-    branches: [ main, master ]
-  pull_request:
-    branches: [ main, master ]
   workflow_dispatch:
     inputs:
       target:
@@ -39,7 +35,7 @@ jobs:
           path: |
             dl
             .ccache
-          key: gallaui-br-ccache-${{ runner.os }}-${{ github.event.inputs.target || 'all' }}-${{ hashFiles('br2-external/**', 'build.sh') }}
+          key: gallaui-br-ccache-${{ runner.os }}-${{ inputs.target }}-${{ hashFiles('br2-external/**', 'build.sh') }}
           restore-keys: |
             gallaui-br-ccache-${{ runner.os }}-
             gallaui-br-ccache-
@@ -49,11 +45,11 @@ jobs:
           CCACHE_DIR: ${{ github.workspace }}/.ccache
         run: |
           chmod +x build.sh
-          ./build.sh "${{ github.event.inputs.target || 'all' }}"
+          ./build.sh "${{ inputs.target }}"
 
       - name: Upload GallaUI firmware artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: gallaui-images-${{ github.event.inputs.target || 'all' }}-${{ github.run_id }}
+          name: gallaui-images-${{ inputs.target }}-${{ github.run_id }}
           path: dist/*.img
           if-no-files-found: error
