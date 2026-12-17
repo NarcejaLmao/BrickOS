@@ -42,7 +42,6 @@ fi
 
 mkdir -p "${OUT_BASE}" "${DIST_DIR}" "${DL_DIR}" "${CCACHE_DIR}"
 
-# Show ccache stats before build
 if command -v ccache >/dev/null 2>&1; then
   ccache -z || true
 fi
@@ -61,9 +60,6 @@ for cfg in "${DEFCONFIGS[@]}"; do
     rm -f "${hash_file}"
   fi
 
-  # Only regenerate .config if missing or the defconfig actually changed.
-  # Avoiding unnecessary defconfig re-runs preserves Buildroot stamps so
-  # unchanged packages are NOT rebuilt.
   new_hash="$(sha256sum "${cfg_path}" | awk '{print $1}')"
   old_hash=""
   [[ -f "${hash_file}" ]] && old_hash="$(cat "${hash_file}")"
@@ -76,7 +72,6 @@ for cfg in "${DEFCONFIGS[@]}"; do
     echo "[${slug}] Defconfig unchanged — incremental build (only changed items)."
   fi
 
-  # Always run incremental make so overlay / post-image changes are picked up quickly
   make -C "${BR_DIR}" O="${out_dir}" BR2_EXTERNAL="${BR_EXT_DIR}" -j"$(nproc)"
 
   for img in "${out_dir}/images/"*.img; do
