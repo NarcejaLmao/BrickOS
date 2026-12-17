@@ -1,0 +1,43 @@
+#!/bin/sh
+# Mount the BrickOS userland (p3, squashfs) and data (p4, ext4), then start the launcher.
+
+mount_brickos() {
+	tries=0
+	while [ $tries -lt 50 ]; do
+		for part in /dev/mmcblk*p3; do
+			[ -b "$part" ] || continue
+			mount -t squashfs -o ro "$part" /usr/brickos 2>/dev/null || continue
+			if [ -x /usr/brickos/bin/brickos-session ]; then
+				mount -t ext4 -o noatime "${part%p3}p4" /mnt/ROMS ||
+					echo "BrickOS: could not mount the data partition"
+				return 0
+			fi
+			umount /usr/brickos
+		done
+		tries=$((tries + 1))
+		sleep 0.1
+	done
+	return 1
+}
+
+case "$1" in
+  start|"")
+	mount_brickos || { echo "BrickOS: userland partition not found"; exit 1; }
+	echo 0 > /sys/class/graphics/fbcon/cursor_blink 2>/dev/null
+	start-stop-daemon -S -b -m -p /run/brickos-session.pid -x /usr/brickos/bin/brickos-session
+	;;
+  stop)
+	start-stop-daemon -K -p /run/brickos-session.pid
+	killall brickos-ui 2>/dev/null
+	sync
+	umount /mnt/ROMS /usr/brickos
+	;;
+  restart|reload)
+	"$0" stop
+	"$0" start
+	;;
+  *)
+	echo "Usage: $0 {start|stop|restart|reload}"
+	exit 1
+	;;
+esac
