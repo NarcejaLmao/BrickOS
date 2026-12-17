@@ -1,0 +1,16 @@
+#!/bin/sh
+# Keep the launcher running. It exits after writing a launch file when a game is picked.
+RUN=${BRICKOS_RUN:-/run/brickos}
+UI=${BRICKOS_UI:-/usr/brickos/bin/brickos-ui}
+mkdir -p "$RUN"
+
+while :; do
+	rm -f "$RUN/launch"
+	"$UI" >"$RUN/launcher.log" 2>&1
+	if [ -f "$RUN/launch" ]; then
+		{ read -r system; read -r rom; } < "$RUN/launch"
+		echo "No emulator installed for $system: $rom" >"$RUN/session.log"
+	else
+		sleep 2	# crashed or failed to start: don't spin
+	fi
+done
